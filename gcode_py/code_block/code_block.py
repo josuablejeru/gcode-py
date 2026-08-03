@@ -1,3 +1,4 @@
+from collections.abc import Generator, Iterator
 from decimal import Decimal
 from typing import LiteralString
 
@@ -25,7 +26,7 @@ class CodeBlock:
         return self._words == other._words
 
     def __str__(self) -> str:
-        def build_string():
+        def build_string() -> Generator[str]:
             for word in self._words:
                 if word.word_type == WordType.COMMENT:
                     yield f"; {word.value}"
@@ -36,6 +37,12 @@ class CodeBlock:
 
     def __getitem__(self, index: int) -> Word:
         return self._words[index]
+
+    def __len__(self) -> int:
+        return len(self._words)
+
+    def __iter__(self) -> Iterator[Word]:
+        return iter(self._words)
 
     def _split_comment(self, line: LiteralString) -> tuple[str, str | None]:
         """Splits a line of G-code into the code part and the comment part."""
@@ -83,18 +90,12 @@ class CodeBlock:
     @property
     def is_movement(self) -> bool:
         """Returns True if the G-code line is a movement command (G0, G1, etc.)."""
-        for word in self._words:
-            if word.word_type == CommandType.G:
-                return True
-        return False
+        return any(word.word_type == CommandType.G for word in self._words)
 
     @property
     def is_setting(self) -> bool:
         """Returns True if the G-code line is a setting command (M3, M5, etc.)."""
-        for word in self._words:
-            if word.word_type == CommandType.M:
-                return True
-        return False
+        return any(word.word_type == CommandType.M for word in self._words)
 
     @property
     def string_comment(self) -> str | None:

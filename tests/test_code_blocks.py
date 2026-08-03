@@ -125,7 +125,7 @@ def test_code_block_parsing_with_comment_without_value():
     line = ";"
     block = CodeBlock.from_string(line)
 
-    assert block.string_comment == None
+    assert block.string_comment is None
 
 
 def test_code_block_get_first_word():

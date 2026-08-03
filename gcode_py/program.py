@@ -2,6 +2,7 @@
 Represents the Program
 """
 
+from collections.abc import Iterator
 from typing import LiteralString
 
 from gcode_py.code_block import CodeBlock
@@ -30,6 +31,9 @@ class Program:
 
         return self._name == other._name and self._codeblocks == other._codeblocks
 
+    def __iter__(self) -> Iterator[CodeBlock]:
+        return iter(self._codeblocks)
+
     @classmethod
     def from_string(cls, name: LiteralString, data: LiteralString) -> Program:
         program = cls(name)
@@ -42,5 +46,5 @@ class Program:
         return "\n".join(str(block) for block in self._codeblocks)
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
