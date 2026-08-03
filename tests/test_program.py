@@ -1,0 +1,38 @@
+from gcode_py.code_block import CodeBlock
+from gcode_py.program import Program
+
+
+def test_program_from_string_with_length():
+    test_program = """
+G21          ; Set units to millimeters
+G90          ; Set to absolute positioning mode
+G28          ; Home all axes
+G0 Z5 F500   ; Move Z up to 5mm (safe height) at 500 mm/min
+G0 X0 Y0     ; Rapid move to starting point (0,0)
+G1 X50 F1000 ; Feed move 50mm along X axis
+G1 Y50       ; Feed move 50mm along Y axis
+M30          ; End of program and reset
+"""
+
+    program_repr = Program.from_string(name="demo_program", data=test_program)
+
+    assert program_repr.name == "demo_program"
+    assert len(program_repr) == 8
+
+
+def test_program_from_string_get_code_line_at_index():
+    test_program = """
+N10 G21          ; Set units to millimeters
+N20 G90          ; Set to absolute positioning mode
+N30 G28          ; Home all axes
+N40 G0 Z5 F500   ; Move Z up to 5mm (safe height) at 500 mm/min
+N50 G0 X0 Y0     ; Rapid move to starting point (0,0)
+N60 G1 X50 F1000 ; Feed move 50mm along X axis
+N70 G1 Y50       ; Feed move 50mm along Y axis
+N80 M30          ; End of program and reset
+"""
+
+    program_repr = Program.from_string(name="demo_program", data=test_program)
+    code_block = CodeBlock.from_string("N60 G1 X50 F1000 ; Feed move 50mm along X axis")
+
+    assert program_repr[5] == code_block
