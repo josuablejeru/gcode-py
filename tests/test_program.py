@@ -69,7 +69,7 @@ N80 M30          ; End of program and reset
 """
 
     original = Program.from_string(name="demo_program", data=source)
-    exported = original.to_string()
+    exported = str(original)
     reparsed = Program.from_string(name="demo_program", data=exported)
 
     assert reparsed == original
@@ -83,6 +83,6 @@ N20 G90          ; Set to absolute positioning mode
 
     program = Program.from_string(name="demo_program", data=source)
 
-    assert program.to_string() == (
+    assert str(program) == (
         "N10 G21 ; Set units to millimeters\nN20 G90 ; Set to absolute positioning mode"
     )

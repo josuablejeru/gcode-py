@@ -19,6 +19,9 @@ class Program:
     def __repr__(self) -> str:
         return f"Program({self._name})"
 
+    def __str__(self) -> str:
+        return "\n".join(str(block) for block in self._codeblocks)
+
     def __len__(self) -> int:
         return len(self._codeblocks)
 
@@ -41,9 +44,6 @@ class Program:
         code_blocks = tuple(CodeBlock.from_string(line) for line in lines)
         program._codeblocks = code_blocks
         return program
-
-    def to_string(self) -> str:
-        return "\n".join(str(block) for block in self._codeblocks)
 
     @property
     def name(self) -> str:
