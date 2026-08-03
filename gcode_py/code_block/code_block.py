@@ -22,7 +22,7 @@ class CodeBlock:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, CodeBlock):
             return NotImplemented
-        return self._raw_line == other._raw_line
+        return self._words == other._words
 
     def __str__(self) -> str:
         def build_string():

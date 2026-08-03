@@ -14,12 +14,15 @@ class Word:
 
     def __init__(self, word_type: WordType | CommandType, value: Decimal | str) -> None:
         self.word_type = word_type
-        if isinstance(value, str):
-            if word_type != WordType.COMMENT:
-                self.value = Decimal(value)
-            else:
-                self.value = value
-        self.value = value
+        if isinstance(value, str) and word_type != WordType.COMMENT:
+            self.value = Decimal(value)
+        else:
+            self.value = value
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Word):
+            return NotImplemented
+        return self.word_type == other.word_type and self.value == other.value
 
     def __str__(self):
         if self.word_type == WordType.COMMENT:

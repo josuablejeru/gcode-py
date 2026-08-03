@@ -36,3 +36,53 @@ N80 M30          ; End of program and reset
     code_block = CodeBlock.from_string("N60 G1 X50 F1000 ; Feed move 50mm along X axis")
 
     assert program_repr[5] == code_block
+
+
+def test_program_iterate_over_code_blocks():
+    test_program = """
+N10 G21          ; Set units to millimeters
+N20 G90          ; Set to absolute positioning mode
+N30 G28          ; Home all axes
+N40 G0 Z5 F500   ; Move Z up to 5mm (safe height) at 500 mm/min
+N50 G0 X0 Y0     ; Rapid move to starting point (0,0)
+N60 G1 X50 F1000 ; Feed move 50mm along X axis
+N70 G1 Y50       ; Feed move 50mm along Y axis
+N80 M30          ; End of program and reset
+"""
+
+    program = Program.from_string(name="demo_program", data=test_program)
+
+    for block in program:
+        assert isinstance(block, CodeBlock)
+
+
+def test_program_export_preserves_content():
+    source = """
+N10 G21          ; Set units to millimeters
+N20 G90          ; Set to absolute positioning mode
+N30 G28          ; Home all axes
+N40 G0 Z5 F500   ; Move Z up to 5mm (safe height) at 500 mm/min
+N50 G0 X0 Y0     ; Rapid move to starting point (0,0)
+N60 G1 X50 F1000 ; Feed move 50mm along X axis
+N70 G1 Y50       ; Feed move 50mm along Y axis
+N80 M30          ; End of program and reset
+"""
+
+    original = Program.from_string(name="demo_program", data=source)
+    exported = original.to_string()
+    reparsed = Program.from_string(name="demo_program", data=exported)
+
+    assert reparsed == original
+
+
+def test_program_exports_using_canonical_format():
+    source = """
+N10 G21          ; Set units to millimeters
+N20 G90          ; Set to absolute positioning mode
+"""
+
+    program = Program.from_string(name="demo_program", data=source)
+
+    assert program.to_string() == (
+        "N10 G21 ; Set units to millimeters\nN20 G90 ; Set to absolute positioning mode"
+    )
