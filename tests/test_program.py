@@ -86,3 +86,37 @@ N20 G90          ; Set to absolute positioning mode
     assert str(program) == (
         "N10 G21 ; Set units to millimeters\nN20 G90 ; Set to absolute positioning mode"
     )
+
+
+def test_program_add_two_programs_together_length():
+    source1 = """
+N10 G21          ; Set units to millimeters
+N20 G90          ; Set to absolute positioning mode
+"""
+    source2 = """
+N30 G28          ; Home all axes
+N40 G0 Z5 F500   ; Move Z up to 5mm (safe height) at 500 mm/min
+"""
+    program1 = Program.from_string(name="demo_program1", data=source1)
+    program2 = Program.from_string(name="demo_program2", data=source2)
+
+    combined_program = program1 + program2
+
+    assert len(combined_program) == 4
+
+
+def test_program_add_two_programs_together_name():
+    source1 = """
+N10 G21          ; Set units to millimeters
+N20 G90          ; Set to absolute positioning mode
+"""
+    source2 = """
+N30 G28          ; Home all axes
+N40 G0 Z5 F500   ; Move Z up to 5mm (safe height) at 500 mm/min
+"""
+    program1 = Program.from_string(name="demo_program1", data=source1)
+    program2 = Program.from_string(name="demo_program2", data=source2)
+
+    combined_program = program1 + program2
+
+    assert combined_program.name == "demo_program1+demo_program2"
