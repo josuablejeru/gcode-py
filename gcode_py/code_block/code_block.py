@@ -86,21 +86,21 @@ class CodeBlock:
 
     @property
     def position(self) -> Point | None:
-        """Returns the position of the G-code line, if any."""
+        """Return the position of the G-code line, if any."""
         x: Decimal | None = None
         y: Decimal | None = None
         z: Decimal | None = None
-        for word in self._words:
-            if word.word_type == WordType.X:
-                x = Decimal(str(word.value))
-            elif word.word_type == WordType.Y:
-                y = Decimal(str(word.value))
-            elif word.word_type == WordType.Z:
-                z = Decimal(str(word.value))
 
-        if x is not None or y is not None or z is not None:
-            return Point(x=x, y=y, z=z)
-        return None
+        for word in self._words:
+            match word.word_type:
+                case WordType.X:
+                    x = Decimal(word.value)
+                case WordType.Y:
+                    y = Decimal(word.value)
+                case WordType.Z:
+                    z = Decimal(word.value)
+
+        return Point(x=x, y=y, z=z) if any(value is not None for value in (x, y, z)) else None
 
     @property
     def is_movement(self) -> bool:
