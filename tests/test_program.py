@@ -272,6 +272,24 @@ N200 G90
     assert program1 == program2
 
 
+def test_program_is_equal_then_codeblocks_have_the_same_sequence():
+    """Two programs with same instructions but different code block sequences should be equal."""
+    source1 = """
+N10 G21
+N20 G90
+N30 G28
+"""
+    source2 = """
+N10 G21
+N30 G28
+N20 G90
+"""
+    program1 = Program.from_string(name="test1", data=source1)
+    program2 = Program.from_string(name="test2", data=source2)
+
+    assert program1 != program2
+
+
 def test_program_str_preserves_line_numbers():
     """__str__ should preserve line numbers (lossless by default)."""
     source = """
@@ -428,11 +446,6 @@ G28
         program[0:1] = ["not a codeblock"]  # type: ignore
 
 
-# Regression tests for MutableSequence inherited methods with duplicate instructions
-# These test that remove/index/count work correctly when duplicate instructions
-# exist at different line numbers.
-
-
 def test_program_remove_with_duplicate_instructions():
     """remove() should remove the first matching instruction by equality."""
     source = """
@@ -508,3 +521,171 @@ N20 G0 X10 Y20
     # This is the expected (documented) behavior: equality ignores line numbers
     assert len(program) == 1
     assert program[0].original_line_number == 20
+
+
+def test_program_from_string_skips_blank_lines():
+    """Blank and whitespace-only lines should not become empty code blocks."""
+    # Explicit escapes so the whitespace-only line survives formatters
+    source = "\nN10 G21\n\n   \nN20 G90\n"
+
+    program = Program.from_string(name="test", data=source)
+
+    assert len(program) == 2
+    assert program.to_string(line_numbers=True) == "N10 G21\nN20 G90"
+
+
+def test_program_init_accepts_blocks():
+    """Program can be built from an iterable of blocks without touching internals."""
+    blocks = [CodeBlock.from_string("G21"), CodeBlock.from_string("G90")]
+
+    program = Program("test", blocks)
+
+    assert len(program) == 2
+    assert program.to_string(line_numbers=False) == "G21\nG90"
+
+
+def test_program_init_copies_blocks():
+    """Mutating the source iterable must not affect the program."""
+    blocks = [CodeBlock.from_string("G21")]
+    program = Program("test", blocks)
+
+    blocks.append(CodeBlock.from_string("G90"))
+
+    assert len(program) == 1
+
+
+def test_program_roundtrips_marker_delimited_file():
+    """A %-delimited program must survive parse/export byte for byte."""
+    source = "%\nO1000\nN10 G21\nN20 G90\nN30 M30\n%"
+
+    program = Program.from_string(name="fanuc", data=source)
+
+    assert len(program) == 6
+    assert program.to_string() == source
+
+
+def test_program_markers_and_program_number_are_never_numbered():
+    """% and O lines take no N word and consume no slot in the sequence."""
+    source = "%\nO1000\nG21\nG90\n%"
+
+    program = Program.from_string(name="fanuc", data=source)
+
+    # First real instruction gets N10, not N30
+    assert program.to_string(renumber=True) == "%\nO1000\nN10 G21\nN20 G90\n%"
+
+
+def test_program_marker_blocks_are_addressable():
+    """Markers are ordinary blocks, so they can be located and removed."""
+    source = "%\nG21\n%"
+
+    program = Program.from_string(name="fanuc", data=source)
+    markers = [i for i, block in enumerate(program) if block.is_program_marker]
+
+    assert markers == [0, 2]
+
+    del program[2]
+    del program[0]
+
+    assert program.to_string() == "G21"
+
+
+def test_program_roundtrips_arc_moves():
+    """Arc words (I J K R) must parse and export unchanged."""
+    source = "N10 G17 G90\nN20 G2 X10 Y10 I5 J0 F200\nN30 G3 X20 Y20 R5"
+
+    program = Program.from_string(name="arcs", data=source)
+
+    assert program.to_string() == source
+
+
+def test_program_roundtrips_canned_cycle():
+    """Canned cycle words (R P L Q H D) must parse and export unchanged."""
+    source = "N10 G81 X5 Y5 Z-10 R2 P100 L3\nN20 G43 H1 D2 Q50"
+
+    program = Program.from_string(name="drill", data=source)
+
+    assert program.to_string() == source
+
+
+def test_program_roundtrips_lathe_threading():
+    """Threading words (K E) and lathe incremental axes (U V W) must survive."""
+    source = "N10 G33 Z-25 K1.5 E0.02\nN20 G0 X100 Z100 U2 V1 W2"
+
+    program = Program.from_string(name="thread", data=source)
+
+    assert program.to_string() == source
+
+
+def test_program_roundtrips_rotary_axes():
+    """Rotary axes (A B C) must parse and export unchanged."""
+    source = "N10 G0 A90 B45 C180"
+
+    program = Program.from_string(name="rotary", data=source)
+
+    assert program.to_string() == source
+
+
+def test_program_roundtrips_fanuc_threading_program():
+    """A real lathe threading program must export byte for byte.
+
+    T0101 and the packed G76 P word change meaning if leading zeros are dropped.
+    """
+    source = (
+        "%\n"
+        "O2000\n"
+        "N10 G50 S2000 T0101\n"
+        "N20 G97 S800 M3\n"
+        "N30 G0 X20 Z5\n"
+        "N40 G76 P020060 Q100 R0.05\n"
+        "N50 G76 X18.2 Z-25 P900 Q300 F1.5\n"
+        "N60 G33 Z-25 K1.5 E0.02\n"
+        "N70 G04 P0500\n"
+        "N80 M30\n"
+        "%"
+    )
+
+    program = Program.from_string(name="thread", data=source)
+
+    assert program.to_string() == source
+
+
+def test_program_preserves_padded_line_numbers():
+    """N010 must not come back as N10."""
+    source = "N010 G21\nN020 G90"
+
+    program = Program.from_string(name="test", data=source)
+
+    assert program[0].original_line_number == 10
+    assert program.to_string() == source
+
+
+def test_program_renumber_still_emits_canonical_numbers():
+    """Renumbering generates new numbers, so no original spelling applies."""
+    source = "N010 G21\nN020 G90"
+
+    program = Program.from_string(name="test", data=source)
+
+    assert program.to_string(renumber=True) == "N10 G21\nN20 G90"
+
+
+def test_program_equality_ignores_name():
+    """A program is its code blocks; the name is a label, not part of the content."""
+    source = "N10 G21\nN20 G90"
+
+    assert Program.from_string(name="left", data=source) == Program.from_string(
+        name="right", data=source
+    )
+
+
+def test_program_equality_still_compares_blocks():
+    left = Program.from_string(name="same", data="G21\nG90")
+    right = Program.from_string(name="same", data="G21")
+
+    assert left != right
+
+
+def test_program_is_not_equal_to_other_types():
+    program = Program.from_string(name="test", data="G21")
+
+    assert program != "G21"
+    assert program != [CodeBlock.from_string("G21")]

@@ -17,18 +17,18 @@ def test_code_block_is_m_command():
     assert block.is_setting
 
 
-def test_code_block_has_line_number():
+def test_code_block_has_original_line_number():
     line = "N10 G1 X50 F1000 ; Feed move 50mm along X axis"
     block = CodeBlock.from_string(line)
 
-    assert block.line_number == 10
+    assert block.original_line_number == 10
 
 
-def test_code_block_has_no_line_number():
+def test_code_block_has_no_original_line_number():
     line = "G1 X50 F1000 ; Feed move 50mm along X axis"
     block = CodeBlock.from_string(line)
 
-    assert block.line_number is None
+    assert block.original_line_number is None
 
 
 def test_code_block_g_command_has_value():
@@ -54,7 +54,7 @@ def test_code_block_creation_m_command_with_spindle_on_and_comment():
         Word(WordType.COMMENT, "Spindle on, clockwise"),
     )
 
-    assert block.line_number == 10
+    assert block.original_line_number == 10
     assert block.is_setting
     assert block.spindle_speed == 1000
     assert block.string_comment == "Spindle on, clockwise"
@@ -70,7 +70,7 @@ def test_code_block_creation_g_command_with_feed_rate_and_comment():
         Word(WordType.COMMENT, "Feed move 50mm along X axis"),
     )
 
-    assert block.line_number == 10
+    assert block.original_line_number == 10
     assert block.is_movement
     assert block.position == Point(x=Decimal(50), y=None, z=None)
     assert block.feed_rate == 1000
@@ -102,3 +102,54 @@ def test_code_block_equality_different_instructions_not_equal():
     block2 = CodeBlock.from_string("N10 G1 X100 F1000")
 
     assert block1 != block2
+
+
+def test_code_block_hash_matches_equality():
+    """Equal blocks must hash equal, so line numbers stay out of the hash."""
+    block1 = CodeBlock.from_string("N10 G1 X50 F1000")
+    block2 = CodeBlock.from_string("N99 G1 X50 F1000")
+
+    assert block1 == block2
+    assert hash(block1) == hash(block2)
+
+
+def test_code_block_usable_in_sets_and_dicts():
+    """Blocks are value objects, so they work as set members and dict keys."""
+    block1 = CodeBlock.from_string("N10 G21")
+    block2 = CodeBlock.from_string("N20 G21")
+    block3 = CodeBlock.from_string("G90")
+
+    assert len({block1, block2, block3}) == 2
+    assert {block1: "units"}[block2] == "units"
+
+
+def test_code_block_parses_program_marker():
+    """A bare % is a program start/end marker, not a parse error."""
+    block = CodeBlock.from_string("%")
+
+    assert block.is_program_marker
+    assert str(block) == "%"
+
+
+def test_code_block_program_marker_preserves_trailing_text():
+    """Some posts append text to the marker; it must not be silently dropped."""
+    block = CodeBlock.from_string("%O1000")
+
+    assert block.is_program_marker
+    assert str(block) == "%O1000"
+
+
+def test_code_block_parses_program_number():
+    """O words carry the program number."""
+    block = CodeBlock.from_string("O1000")
+
+    assert block.program_number == Decimal(1000)
+    assert not block.is_program_marker
+    assert str(block) == "O1000"
+
+
+def test_code_block_without_program_number():
+    block = CodeBlock.from_string("G21")
+
+    assert block.program_number is None
+    assert not block.is_program_marker

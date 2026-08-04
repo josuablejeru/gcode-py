@@ -1,6 +1,5 @@
 from collections.abc import Generator, Iterator
 from decimal import Decimal
-from typing import LiteralString
 
 from gcode_py.code_block.command_type import CommandType
 from gcode_py.code_block.point import Point
@@ -9,14 +8,73 @@ from gcode_py.code_block.word_type import WordType
 
 
 class CodeBlock:
-    """represents the line of code"""
+    """Represents a line of code.
 
-    _raw_line: LiteralString | str
+    Blocks are immutable, being tuples of immutable Words. That makes __hash__ sound:
+    a mutable element would leave the cached tuple hash stale and lose the block in a
+    dict. Use replace_word / insert_word / remove_word to derive a changed copy, and
+    assign it back into the Program, which is the one mutable layer.
+    """
+
+    __slots__ = ("_original_line_number", "_original_line_number_text", "_words")
+
     _words: tuple[Word, ...]
     _original_line_number: int | None
+    _original_line_number_text: str | None
 
     def __init__(self, *args: Word) -> None:
-        self._set_words(args)
+        """Separate the line number from the instruction words."""
+        line_number: int | None = None
+        line_number_text: str | None = None
+        instruction_words: list[Word] = []
+        for word in args:
+            if word.word_type == WordType.LINE_NUMBER:
+                line_number = int(word.value)
+                line_number_text = word.formatted_value
+            else:
+                instruction_words.append(word)
+
+        self._words = tuple(instruction_words)
+        self._original_line_number = line_number
+        self._original_line_number_text = line_number_text
+
+    def replace_word(self, index: int, word: Word) -> CodeBlock:
+        """Return a new block with the word at `index` swapped out."""
+        words = list(self._words)
+        words[index] = word
+        return self._rebuild(words)
+
+    def replace_value(self, word_type: WordType | CommandType, value: Decimal | str) -> CodeBlock:
+        """Return a new block with the first word of `word_type` set to `value`.
+
+        Raises ValueError if the block has no such word, so a typo cannot pass silently.
+        """
+        for index, word in enumerate(self._words):
+            if word.word_type == word_type:
+                return self.replace_word(index, word.replace(value=value))
+        raise ValueError(f"No {word_type.value} word in block: {self}")
+
+    def insert_word(self, index: int, word: Word) -> CodeBlock:
+        """Return a new block with `word` inserted at `index`."""
+        words = list(self._words)
+        words.insert(index, word)
+        return self._rebuild(words)
+
+    def remove_word(self, index: int) -> CodeBlock:
+        """Return a new block with the word at `index` removed."""
+        words = list(self._words)
+        del words[index]
+        return self._rebuild(words)
+
+    def _rebuild(self, words: list[Word]) -> CodeBlock:
+        """Build a block from new instruction words, carrying the line number over.
+
+        The line number lives outside _words, so reconstructing without it would
+        silently drop it.
+        """
+        if self._original_line_number_text is None:
+            return CodeBlock(*words)
+        return CodeBlock(Word(WordType.LINE_NUMBER, self._original_line_number_text), *words)
 
     def __repr__(self) -> str:
         return f"<CodeBlock {self._words}>"
@@ -26,15 +84,21 @@ class CodeBlock:
             return NotImplemented
         return self._words == other._words
 
+    def __hash__(self) -> int:
+        """Hash the instruction words only, matching __eq__ (line numbers excluded)."""
+        return hash(self._words)
+
     def __str__(self) -> str:
         """String representation without line number"""
 
         def build_string() -> Generator[str]:
             for word in self._words:
                 if word.word_type == WordType.COMMENT:
-                    yield f"; {word.value}"
+                    yield f"; {word.formatted_value}"
+                elif word.word_type == WordType.PROGRAM_MARKER:
+                    yield f"%{word.formatted_value} "
                 else:
-                    yield f"{word.word_type.value}{word.value} "
+                    yield f"{word.word_type.value}{word.formatted_value} "
 
         return "".join(build_string()).strip()
 
@@ -47,7 +111,8 @@ class CodeBlock:
     def __iter__(self) -> Iterator[Word]:
         return iter(self._words)
 
-    def _split_comment(self, line: LiteralString | str) -> tuple[str, str | None]:
+    @staticmethod
+    def _split_comment(line: str) -> tuple[str, str | None]:
         """Splits a line of G-code into the code part and the comment part."""
         code, separator, comment = line.partition(";")
 
@@ -56,33 +121,16 @@ class CodeBlock:
             comment.strip() if separator else None,
         )
 
-    def _set_words(self, words: tuple[Word, ...]) -> None:
-        """Separate line number from instruction words."""
-        self._original_line_number = None
-        instruction_words: list[Word] = []
-        for word in words:
-            if word.word_type == WordType.LINE_NUMBER:
-                self._original_line_number = int(word.value)
-            else:
-                instruction_words.append(word)
-        self._words = tuple(instruction_words)
-
-    def _parse(self, line: LiteralString | str) -> None:
-        code, comment = self._split_comment(line)
-        words = code.split()
-
-        all_words = tuple(Word.from_string(word) for word in words)
-        if comment:
-            all_words = all_words + (Word(WordType.COMMENT, comment),)
-
-        self._set_words(all_words)
-
     @classmethod
-    def from_string(cls, line: LiteralString | str) -> CodeBlock:
-        code_block = cls()
-        code_block._raw_line = line
-        code_block._parse(line)
-        return code_block
+    def from_string(cls, line: str) -> CodeBlock:
+        """Parse a line of G-code. Words are built first, then the block around them."""
+        code, comment = cls._split_comment(line)
+
+        words = [Word.from_string(word) for word in code.split()]
+        if comment:
+            words.append(Word(WordType.COMMENT, comment))
+
+        return cls(*words)
 
     @property
     def position(self) -> Point | None:
@@ -113,6 +161,19 @@ class CodeBlock:
         return any(word.word_type == CommandType.M for word in self._words)
 
     @property
+    def is_program_marker(self) -> bool:
+        """Returns True if the block is a program start/end marker (%)."""
+        return any(word.word_type == WordType.PROGRAM_MARKER for word in self._words)
+
+    @property
+    def program_number(self) -> Decimal | None:
+        """Returns the program number (O word), if any."""
+        for word in self._words:
+            if word.word_type == WordType.PROGRAM_NUMBER:
+                return Decimal(word.value)
+        return None
+
+    @property
     def string_comment(self) -> str | None:
         """Returns the comment part of the G-code line, if any."""
         for word in self._words:
@@ -121,17 +182,14 @@ class CodeBlock:
         return None
 
     @property
-    def line_number(self) -> int | None:
-        """Returns the original line number of the G-code line, if any.
-
-        Deprecated: Use original_line_number instead.
-        """
-        return self._original_line_number
-
-    @property
     def original_line_number(self) -> int | None:
         """Returns the original line number from when the block was parsed."""
         return self._original_line_number
+
+    @property
+    def original_line_number_text(self) -> str | None:
+        """The line number exactly as written, so N010 does not export as N10."""
+        return self._original_line_number_text
 
     @property
     def instruction(self) -> tuple[Word, ...]:

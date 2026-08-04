@@ -2,19 +2,19 @@
 Represents the Program
 """
 
-from collections.abc import Iterable, Iterator, MutableSequence
-from typing import LiteralString, overload
+from collections.abc import Iterable, MutableSequence
+from typing import overload
 
 from gcode_py.code_block import CodeBlock
 
 
 class Program(MutableSequence[CodeBlock]):
-    _name: LiteralString | str
+    _name: str
     _codeblocks: list[CodeBlock]
 
-    def __init__(self, name: LiteralString | str):
+    def __init__(self, name: str, blocks: Iterable[CodeBlock] | None = None):
         self._name = name
-        self._codeblocks = []
+        self._codeblocks = list(blocks) if blocks is not None else []
 
     def __repr__(self) -> str:
         return f"Program({self._name})"
@@ -58,36 +58,23 @@ class Program(MutableSequence[CodeBlock]):
         del self._codeblocks[index]
 
     def __eq__(self, other: object) -> bool:
+        """Compares two Program instances for equality based on their code blocks."""
         if not isinstance(other, Program):
             return NotImplemented
 
-        return self._name == other._name and self._codeblocks == other._codeblocks
-
-    def __iter__(self) -> Iterator[CodeBlock]:
-        return iter(self._codeblocks)
-
-    def __contains__(self, item: object) -> bool:
-        if not isinstance(item, CodeBlock):
-            return False
-        return item in self._codeblocks
+        return self._codeblocks == other._codeblocks
 
     def __add__(self, other: Program) -> Program:
         if not isinstance(other, Program):
             return NotImplemented
 
-        new_program = Program(name=f"{self._name}+{other._name}")
-        new_program._codeblocks = self._codeblocks + other._codeblocks
-        return new_program
+        return Program(f"{self._name}+{other._name}", self._codeblocks + other._codeblocks)
 
     def insert(self, index: int, value: CodeBlock) -> None:
         """Insert a code block at the given index."""
         if not isinstance(value, CodeBlock):
             raise TypeError(f"Expected CodeBlock, got {type(value).__name__}")
         self._codeblocks.insert(index, value)
-
-    def pop(self, index: int = -1) -> CodeBlock:
-        """Remove and return the code block at the given index."""
-        return self._codeblocks.pop(index)
 
     def to_string(
         self,
@@ -102,9 +89,10 @@ class Program(MutableSequence[CodeBlock]):
         Args:
             line_numbers: Whether to include line numbers (N words).
             renumber: If True, generate new line numbers from position.
-                      If False, preserve original line numbers when present.
-            start: Starting line number (used when renumbering or block has no original).
-            step: Increment between line numbers.
+                      If False, preserve original line numbers when present and
+                      emit no N word for blocks that never had one.
+            start: Starting line number. Only used when renumber=True.
+            step: Increment between line numbers. Only used when renumber=True.
 
         Returns:
             The program as a G-code string.
@@ -112,29 +100,44 @@ class Program(MutableSequence[CodeBlock]):
         if not line_numbers:
             return "\n".join(str(block) for block in self._codeblocks)
 
+        lines: list[str] = []
+
         if renumber:
-            # Generate all line numbers from position
-            return "\n".join(
-                f"N{start + (i * step)} {block}" for i, block in enumerate(self._codeblocks)
-            )
+            # Generate line numbers from position, skipping blocks that never take one
+            number = start
+            for block in self._codeblocks:
+                if self._takes_line_number(block):
+                    lines.append(f"N{number} {block}")
+                    number += step
+                else:
+                    lines.append(str(block))
+
+            return "\n".join(lines)
 
         # Preserve original line numbers, only emit N when original had one
-        lines: list[str] = []
         for block in self._codeblocks:
-            if block.original_line_number is not None:
-                lines.append(f"N{block.original_line_number} {block}")
+            if block.original_line_number is not None and self._takes_line_number(block):
+                lines.append(f"N{block.original_line_number_text} {block}")
             else:
                 lines.append(str(block))
 
         return "\n".join(lines)
 
+    @staticmethod
+    def _takes_line_number(block: CodeBlock) -> bool:
+        """Whether a block may carry an N word.
+
+        Program markers (%) and program-number (O) lines are never numbered on real
+        controllers, and they must not consume a slot in the numbering sequence.
+        """
+        return not block.is_program_marker and block.program_number is None
+
     @classmethod
-    def from_string(cls, name: LiteralString | str, data: LiteralString | str) -> Program:
-        program = cls(name)
-        lines = data.strip().splitlines()
-        code_blocks = [CodeBlock.from_string(line) for line in lines]
-        program._codeblocks = code_blocks
-        return program
+    def from_string(cls, name: str, data: str) -> Program:
+        """Parse a G-code string into a program, skipping blank lines."""
+        return cls(
+            name, [CodeBlock.from_string(line) for line in data.splitlines() if line.strip()]
+        )
 
     @property
     def name(self) -> str:
