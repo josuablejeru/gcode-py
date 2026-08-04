@@ -139,17 +139,17 @@ class CodeBlock:
         return self._words
 
     @property
-    def feed_rate(self) -> float | None:
+    def feed_rate(self) -> Decimal | None:
         """Returns the feed rate of the G-code line, if any."""
         for word in self._words:
             if word.word_type == WordType.F:
-                return float(word.value)
+                return Decimal(word.value)
         return None
 
     @property
-    def spindle_speed(self) -> float | None:
+    def spindle_speed(self) -> Decimal | None:
         """Returns the spindle speed of the G-code line, if any."""
         for word in self._words:
             if word.word_type == WordType.S:
-                return float(word.value)
+                return Decimal(word.value)
         return None
