@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tell me how you use the library
+    url: https://github.com/josuablejeru/gcode-py/discussions
+    about: Which machine, which controller, which problem. A short note is enough, and it sets what I build next.
+  - name: Question about how to use the library
+    url: https://github.com/josuablejeru/gcode-py/discussions
+    about: Ask in the discussions. The issue tracker is for faults and for gaps.
+  - name: The documentation
+    url: https://josuablejeru.github.io/gcode-py/
+    about: Read the tutorial, the how-to guides, the reference and the explanations.

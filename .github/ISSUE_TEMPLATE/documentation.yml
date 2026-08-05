@@ -1,0 +1,63 @@
+name: Documentation
+description: A page is wrong, unclear, or missing.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## The documentation follows two standards
+
+        The **structure** follows the [Divio system](https://docs.divio.com/documentation-system/).
+        A page is a tutorial, a how-to guide, a reference page or an explanation. It is
+        never two of them at the same time.
+
+        The **language** follows [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/).
+        One word has one meaning, a sentence gives one instruction, and the voice is
+        active.
+
+        A sample that gives the wrong output is a **bug**, not a documentation issue.
+        Every sample is a doctest, so the test suite catches that. Use the bug form.
+
+  - type: dropdown
+    id: quadrant
+    attributes:
+      label: Which part
+      options:
+        - Tutorial (a lesson for a beginner)
+        - How-to guide (a recipe for one task)
+        - Reference (a description of the API)
+        - Explanation (the reasons behind the design)
+        - README
+        - I do not know
+    validations:
+      required: true
+
+  - type: input
+    id: page
+    attributes:
+      label: The page
+      placeholder: how-to/control-line-numbers.md
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - The page says something untrue.
+        - The page is hard to understand.
+        - The page is in the wrong part of the documentation.
+        - Something is missing.
+        - The language does not follow ASD-STE100.
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detail
+      description: Quote the sentence, and say what it should say.
+    validations:
+      required: true

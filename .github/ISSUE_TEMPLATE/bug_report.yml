@@ -1,0 +1,99 @@
+name: Bug report
+description: A program does not parse, or it changes when it goes through the library.
+title: "[Bug]: "
+labels: ["bug", "needs fixture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## The G-code is the report
+
+        This library has one rule: **a program that goes in must come out unchanged.**
+        A test for that rule needs the exact bytes of a real program.
+
+        A description of the fault cannot become a test. The G-code can. Please give
+        us the program, even when the fault looks obvious.
+
+  - type: input
+    id: controller
+    attributes:
+      label: Controller or dialect
+      description: Name the machine or the post-processor that made the program.
+      placeholder: Fanuc 0i-MF, Haas VF-2, LinuxCNC 2.9, Grbl 1.1, Marlin 2.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: gcode
+    attributes:
+      label: The G-code that fails
+      description: |
+        Paste the smallest program that shows the fault. Keep the exact spacing and
+        the exact spelling of every value. Do not tidy it.
+
+        This text becomes a fixture in `tests/fixtures/dialects/`.
+      render: gcode
+      placeholder: |
+        %
+        O1234
+        G0 X1 Y1 (rapid to start)
+        G1 Z-2 F250
+        M30
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expect
+      description: |
+        For a round-trip fault, the expected output is usually the input, byte for
+        byte. Say so. If the output should differ, paste the exact text that the
+        library should produce.
+      placeholder: The output must equal the input. The comment "(rapid to start)" must survive.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens instead
+      description: Paste the output, or the traceback.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: The code that shows it
+      description: A short script that we can run.
+      render: python
+      placeholder: |
+        from pathlib import Path
+        from gcode import Program
+
+        text = Path("part.nc").read_text()
+        program = Program.from_string("part", text)
+        assert program.to_string() == text.rstrip("\n")
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of gcode-py, or the commit.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Before you send this
+      options:
+        - label: I have the right to share this G-code, and it holds no secret of my employer or my customer.
+          required: true
+        - label: I removed the parts of the program that do not show the fault.
+          required: false

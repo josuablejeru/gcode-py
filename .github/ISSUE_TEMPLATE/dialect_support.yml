@@ -1,0 +1,77 @@
+name: Dialect support
+description: The parser does not read a construction of your controller.
+title: "[Dialect]: "
+labels: ["dialect", "needs fixture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Use this form for a construction that the parser does not know
+
+        A bug report says that the library damages a program that it understands.
+        This form says that the library does not understand a construction at all.
+
+        Look at the [known gaps](https://github.com/josuablejeru/gcode-py#limitations)
+        first. Parenthesis comments, Grbl `$` settings, LinuxCNC subroutines,
+        parameters and expressions, and Siemens R-parameters are open already. Add
+        your program to the open issue instead of a new one.
+
+        **A dialect report needs a real program.** We build the parser against your
+        file, and your file stays in the suite as the proof that it works.
+
+  - type: input
+    id: controller
+    attributes:
+      label: Controller or dialect
+      placeholder: Siemens 840D, Heidenhain TNC 640, Mazak Mazatrol
+    validations:
+      required: true
+
+  - type: input
+    id: construction
+    attributes:
+      label: The construction
+      description: Name the syntax in one line.
+      placeholder: R-parameter assignment (R1=5)
+    validations:
+      required: true
+
+  - type: textarea
+    id: gcode
+    attributes:
+      label: A real program that uses it
+      description: |
+        A whole program is better than one line. The parser must read the
+        construction where it appears, next to everything else.
+
+        This text becomes a fixture in `tests/fixtures/dialects/known_gaps/`.
+      render: gcode
+    validations:
+      required: true
+
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What the construction means
+      description: |
+        Tell us how the controller reads it. Say which parts are digit fields, if
+        there are any. `T0101` is tool 01 with offset 01, and the library must never
+        write it as `T101`.
+    validations:
+      required: true
+
+  - type: input
+    id: manual
+    attributes:
+      label: A link to the manual
+      description: A page of the controller manual that describes the syntax, if you have one.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Before you send this
+      options:
+        - label: I have the right to share this G-code, and it holds no secret of my employer or my customer.
+          required: true
