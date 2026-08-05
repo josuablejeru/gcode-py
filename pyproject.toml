@@ -15,10 +15,27 @@ dev = [
   "ruff>=0.16.1",
   "sphinx>=9.1.0",
 ]
+docs = [
+  "furo>=2025.9.25",
+  "myst-parser>=4.0.1",
+  "sphinx>=9.1.0",
+]
+
+[tool.pytest.ini_options]
+# Every code sample in the documentation is a doctest, so the normal test run
+# proves the documentation still matches the library. testpaths keeps the
+# collector out of .venv, which also contains .md files.
+addopts = "--doctest-glob=*.md"
+testpaths = ["tests", "README.md", "docs/source"]
 
 [tool.ruff]
 target-version = "py314"
 line-length = 100
+# Excluded from the checker and the formatter. The Markdown files hold doctests.
+# The formatter strips the trailing "..." line that closes a multi-line example,
+# and doctest then reads the output of that example as the output of the next
+# one. Every such example fails.
+extend-exclude = ["*.md"]
 [tool.ruff.lint]
 select = [
   "E",   # pycodestyle errors
@@ -50,3 +67,14 @@ no_implicit_reexport = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 exclude = ["^tests/", "^docs/"]
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The project is a flat layout, and the import name (gcode) differs from the
+# distribution name (gcode-py). Without both settings the backend looks for
+# src/gcode_py/ and fails.
+module-name = "gcode"
+module-root = ""
