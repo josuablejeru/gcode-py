@@ -9,8 +9,8 @@ from html import escape
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from gcode_py.code_block import CodeBlock
-    from gcode_py.program import Program
+    from gcode.code_block import CodeBlock
+    from gcode.program import Program
 
 #: Blocks rendered before truncating. A deliberate choice: notebook output stays
 #: skimmable, and the notice tells you how much was withheld.

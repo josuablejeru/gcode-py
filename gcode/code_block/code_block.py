@@ -1,10 +1,10 @@
 from collections.abc import Generator, Iterator
 from decimal import Decimal
 
-from gcode_py.code_block.command_type import CommandType
-from gcode_py.code_block.point import Point
-from gcode_py.code_block.word import Word
-from gcode_py.code_block.word_type import WordType
+from gcode.code_block.command_type import CommandType
+from gcode.code_block.point import Point
+from gcode.code_block.word import Word
+from gcode.code_block.word_type import WordType
 
 
 class CodeBlock:

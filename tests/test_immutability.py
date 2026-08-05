@@ -13,8 +13,8 @@ from decimal import Decimal
 
 import pytest
 
-from gcode_py.code_block import CodeBlock, Word, WordType
-from gcode_py.program import Program
+from gcode.code_block import CodeBlock, Word, WordType
+from gcode.program import Program
 
 
 def test_word_value_cannot_be_assigned():

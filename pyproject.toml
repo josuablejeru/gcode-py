@@ -35,7 +35,7 @@ ignore = [
   "E501", # line too long (handled by formatter)
 ]
 [tool.ruff.lint.isort]
-known-first-party = ["gcode_py"]
+known-first-party = ["gcode"]
 
 
 [tool.mypy]

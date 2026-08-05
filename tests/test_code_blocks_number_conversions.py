@@ -1,4 +1,4 @@
-from gcode_py.code_block.code_block import CodeBlock
+from gcode.code_block.code_block import CodeBlock
 
 
 def test_code_blocks_number_conversions():

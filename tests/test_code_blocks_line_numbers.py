@@ -1,5 +1,5 @@
-from gcode_py.code_block.code_block import CodeBlock
-from gcode_py.code_block.word import WordType
+from gcode.code_block.code_block import CodeBlock
+from gcode.code_block.word import WordType
 
 
 def test_code_block_equality_ignores_line_numbers():

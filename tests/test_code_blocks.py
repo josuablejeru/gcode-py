@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from gcode_py.code_block import CodeBlock, CommandType, Point, Word, WordType
+from gcode.code_block import CodeBlock, CommandType, Point, Word, WordType
 
 
 def test_code_block_is_g_command():

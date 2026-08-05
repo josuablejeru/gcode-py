@@ -1,7 +1,7 @@
 import pytest
 
-from gcode_py.code_block import CodeBlock
-from gcode_py.program import Program
+from gcode.code_block import CodeBlock
+from gcode.program import Program
 
 
 def test_program_from_string_with_length():

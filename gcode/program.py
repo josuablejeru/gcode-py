@@ -5,8 +5,8 @@ Represents the Program
 from collections.abc import Iterable, MutableSequence
 from typing import overload
 
-from gcode_py.code_block import CodeBlock
-from gcode_py.ipython.render import render_program_html
+from gcode.code_block import CodeBlock
+from gcode.ipython.render import render_program_html
 
 
 class Program(MutableSequence[CodeBlock]):

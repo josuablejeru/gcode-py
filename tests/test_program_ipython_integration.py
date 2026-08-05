@@ -1,8 +1,8 @@
 import pytest
 from IPython.core.interactiveshell import InteractiveShell
 
-from gcode_py import CodeBlock, Program
-from gcode_py.ipython.render import MAX_DISPLAYED_BLOCKS
+from gcode import CodeBlock, Program
+from gcode.ipython.render import MAX_DISPLAYED_BLOCKS
 
 
 def make_program(block_count: int, name: str = "demo") -> Program:

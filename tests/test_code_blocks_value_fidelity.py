@@ -12,7 +12,7 @@ from decimal import Decimal
 
 import pytest
 
-from gcode_py.code_block import CodeBlock, Word, WordType
+from gcode.code_block import CodeBlock, Word, WordType
 
 # --- Values that change meaning when normalised -----------------------------
 

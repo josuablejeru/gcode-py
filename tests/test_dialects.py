@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from gcode_py.program import Program
+from gcode.program import Program
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "dialects"
 
