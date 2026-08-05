@@ -1,13 +1,14 @@
 [project]
 name = "gcode-py"
 version = "0.1.0"
-description = "Add your description here"
+description = "work with G-code in a pythonic way"
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "Josua Beljeru", email = "josua@blejeru.com" }]
 
 [dependency-groups]
 dev = [
+  "ipython>=9.16.1",
   "mypy>=2.3.0",
   "pre-commit>=4.6.1",
   "pytest>=9.1.1",

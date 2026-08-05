@@ -6,6 +6,7 @@ from collections.abc import Iterable, MutableSequence
 from typing import overload
 
 from gcode_py.code_block import CodeBlock
+from gcode_py.ipython.render import render_program_html
 
 
 class Program(MutableSequence[CodeBlock]):
@@ -142,3 +143,8 @@ class Program(MutableSequence[CodeBlock]):
     @property
     def name(self) -> str:
         return self._name
+
+    def _repr_html_(self) -> str:
+        """Return an HTML representation of the program for IPython/Jupyter."""
+
+        return render_program_html(self)
