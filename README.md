@@ -1,4 +1,4 @@
-# gcode-py
+# gcode-nc
 
 A Python data model for G-code.
 
@@ -30,10 +30,10 @@ $ uv pip install git+https://github.com/josuablejeru/gcode-py
 After the first release, this command works:
 
 ```console
-$ pip install gcode-py
+$ pip install gcode-nc
 ```
 
-The distribution name is `gcode-py`. The import name is `gcode`.
+The two names differ. You install `gcode-nc`, and you import `gcode`.
 
 ```python
 import gcode

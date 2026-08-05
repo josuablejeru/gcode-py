@@ -23,7 +23,7 @@ Install the library. It is not on PyPI yet, so install it from the repository:
 $ uv pip install git+https://github.com/josuablejeru/gcode-py
 ```
 
-The distribution name is `gcode-py`, but the import name is `gcode`.
+The two names differ. You install `gcode-nc`, but you import `gcode`.
 
 ```pycon
 >>> import gcode

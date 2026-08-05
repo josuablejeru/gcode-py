@@ -1,7 +1,0 @@
-__title__ = "gcode-py"
-__description__ = "Gcode for Python"
-__version__ = "0.1.0"
-__author__ = "Josua Blejeru"
-__author_email__ = "josua@blejeru.com"
-__license__ = "GNU LGPLv3"
-__copyright__ = "Copyright Josua Blejeru"

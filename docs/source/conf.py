@@ -6,10 +6,16 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = "gcode-py"
+# Aliased with a leading underscore on purpose. Sphinx reads every public name
+# in this file as a config value, and "version" is one of its own keys.
+from importlib.metadata import version as _package_version
+
+project = "gcode-nc"
 copyright = "2026, Josua Blejeru"
 author = "Josua Blejeru"
-release = "0.1.0"
+# pyproject.toml holds the one version. A second copy here would drift after a
+# release, and the documentation would then name the wrong version.
+release = _package_version("gcode-nc")
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -43,4 +49,4 @@ intersphinx_mapping = {
 
 html_theme = "furo"
 html_static_path = ["_static"]
-html_title = "gcode-py"
+html_title = "gcode-nc"

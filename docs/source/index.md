@@ -1,4 +1,4 @@
-# gcode-py
+# gcode-nc
 
 A Python data model for G-code.
 

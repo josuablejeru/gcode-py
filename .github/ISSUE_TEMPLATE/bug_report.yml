@@ -83,7 +83,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: The version of gcode-py, or the commit.
+      description: The version of gcode-nc, or the commit.
       placeholder: 0.1.0
     validations:
       required: true

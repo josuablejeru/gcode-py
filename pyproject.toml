@@ -1,10 +1,47 @@
 [project]
-name = "gcode-py"
+name = "gcode-nc"
 version = "0.1.0"
 description = "work with G-code in a pythonic way"
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "Josua Beljeru", email = "josua@blejeru.com" }]
+license = "LGPL-3.0-or-later"
+license-files = ["LICEN[CS]E*"]
+keywords = [
+  "gcode",
+  "g-code",
+  "cnc",
+  "nc",
+  "milling",
+  "lathe",
+  "manufacturing",
+  "machining",
+  "parser",
+  "post-processor",
+]
+
+# https://pypi.org/classifiers/
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Manufacturing",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing :: General",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/josuablejeru/gcode-py"
+Documentation = "https://josuablejeru.github.io/gcode-py/"
+Repository = "https://github.com/josuablejeru/gcode-py"
+Issues = "https://github.com/josuablejeru/gcode-py/issues"
+Changelog = "https://github.com/josuablejeru/gcode-py/releases"
+
 
 [dependency-groups]
 dev = [
@@ -15,11 +52,7 @@ dev = [
   "ruff>=0.16.1",
   "sphinx>=9.1.0",
 ]
-docs = [
-  "furo>=2025.9.25",
-  "myst-parser>=4.0.1",
-  "sphinx>=9.1.0",
-]
+docs = ["furo>=2025.9.25", "myst-parser>=4.0.1", "sphinx>=9.1.0"]
 
 [tool.pytest.ini_options]
 # Every code sample in the documentation is a doctest, so the normal test run
@@ -74,7 +107,10 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 # The project is a flat layout, and the import name (gcode) differs from the
-# distribution name (gcode-py). Without both settings the backend looks for
-# src/gcode_py/ and fails.
+# distribution name (gcode-nc). Without both settings the backend looks for
+# src/gcode_nc/ and fails.
+#
+# The names differ because PyPI refuses "gcode-py": it strips the "-py" suffix
+# and finds the registered project "gcode". The import name is unaffected.
 module-name = "gcode"
 module-root = ""

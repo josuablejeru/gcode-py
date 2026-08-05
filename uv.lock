@@ -213,7 +213,7 @@ wheels = [
 ]
 
 [[package]]
-name = "gcode-py"
+name = "gcode-nc"
 version = "0.1.0"
 source = { editable = "." }
 
