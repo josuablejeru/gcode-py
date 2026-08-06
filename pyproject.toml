@@ -46,11 +46,11 @@ Changelog = "https://github.com/josuablejeru/gcode-py/releases"
 [dependency-groups]
 dev = [
   "ipython>=9.16.1",
-  "mypy>=2.3.0",
   "pre-commit>=4.6.1",
   "pytest>=9.1.1",
   "ruff>=0.16.1",
   "sphinx>=9.1.0",
+  "ty>=0.0.69",
 ]
 docs = ["furo>=2025.9.25", "myst-parser>=4.0.1", "sphinx>=9.1.0"]
 
@@ -88,18 +88,11 @@ ignore = [
 known-first-party = ["gcode"]
 
 
-[tool.mypy]
-python_version = "3.14"
-strict = true
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_any_generics = true
-check_untyped_defs = true
-no_implicit_reexport = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-exclude = ["^tests/", "^docs/"]
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+exclude = ["tests", "docs"]
 
 [build-system]
 requires = ["uv_build>=0.12.2,<0.13"]
